@@ -6,6 +6,8 @@
 ./QuantumLib/Matrix.v
 ./QuantumLib/VecSet.v
 ./QuantumLib/Quantum.v
+./QuantumLib/Pad.v
+./QuantumLib/VectorStates.v
 ./CoqQLR/QState/Basic.v
 ./CoqQLR/QState/Mixed_State.v
 ./CoqQLR/QState/QState_L.v

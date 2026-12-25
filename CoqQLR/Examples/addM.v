@@ -193,8 +193,8 @@ Local Open Scope rule_scope.
 Local Open Scope assert_scope.
 Local Open Scope nat_scope.
 
-Definition v1: nat := 0.
-Definition v2: nat := 1. 
+Definition v_0: nat := 0.
+Definition v_1: nat := 1. 
 Definition v:nat :=2.
 
 (* The definition of the addM program. *)
@@ -203,14 +203,14 @@ Definition addM : com :=
      [[1 2]] :Q= 0 ; 
      hadamard [[0 1]];
      hadamard [[1 2]];
-     v1 :=M [[0 1]];
-     v2 :=M [[1 2]];
-     v := (AId v1) + (AId v2) }>.
+     v_0 :=M [[0 1]];
+     v_1 :=M [[1 2]];
+     v := (AId v_0) + (AId v_1) }>.
 
-Definition P1 (i:nat):=  BEq (AId v1) i.
-Definition P2 (i:nat):= BEq (AId v2) i.
-Definition P2_0 (i:nat):Pure_formula :=  (P1 0) /\p (BEq (v2 ') i).
-Definition P2_1 (i:nat):Pure_formula  :=  (P1 1) /\p (BEq (v2 ') i).
+Definition P1 (i:nat):=  BEq (AId v_0) i.
+Definition P2 (i:nat):= BEq (AId v_1) i.
+Definition P2_0 (i:nat):Pure_formula :=  (P1 0) /\p (BEq (v_1 ') i).
+Definition P2_1 (i:nat):Pure_formula  :=  (P1 1) /\p (BEq (v_1 ') i).
 
 
 (**some tactics facilitate the proof of the entailment relationship(=>) in the "Consequence" rule.**)
@@ -283,44 +283,52 @@ Ltac addM_WF_formula_solve:=
 try rewrite <-base_qubit1; assert(4=2*2) as H'; try lia; try rewrite H'; 
 apply pure_state_vector_kron; try apply Pure_State_Vector_base; try lia |  lia ] ].
 
+Local Ltac addM_h :=
+    try eapply rule_seq;
+  [ (eapply rule_qframe + eapply rule_qframe' + idtac); repeat apply conj;
+    try (eapply rule_conseq_l';
+      [ eapply (fun s e => rule_QUnit_One s e s e hadamard ∣+⟩); auto_wf; lia
+      | unfold U_v; simpl; repeat Msimpl; apply implies_refl ]);
+    simpl; solve [lia | apply Qsys_inter_empty'; lia | apply inter_empty; now left]
+  | .. ].
+
 (* The correctness of the addM program. *)
 Local Open Scope nat_scope.
 Lemma correctness_addM:  
 {{ BTrue }}
 addM 
-{{ APro [((1/2)%R, (SPure (BEq (AId v) 1))) ;  ((1/2)%R, SPure (BNeq (AId v) 1))] }}.
+{{ APro [((1/2)%R, SPure <{ (AId v) = 1 }>);
+         ((1/2)%R, SPure <{ (AId v) <> 1 }>)] }}.
 Proof.  
 
 (*QInit*)
-eapply rule_seq. eapply rule_QInit. simpl sub.  
-eapply rule_seq. eapply rule_conseq_l. apply rule_OdotE.
-eapply rule_qframe' with (F2:= | ∣ 0 ⟩_ (2) >[ 1, 2]); simpl; try lia. 
-apply Qsys_inter_empty'; try lia.
-split. eapply rule_QInit. split. apply inter_empty. left.
-reflexivity. lia.  
+eapply rule_seq.
+eapply rule_QInit. simpl.  
+eapply rule_seq.
+eapply rule_conseq_l. apply rule_OdotE.
+eapply rule_qframe'; simpl; try lia.
+ 2:{ split. eapply rule_QInit. 
+ split; try lia; apply inter_empty; now left. }
+apply Qsys_inter_empty'; lia.
 
 (*QUnit*)
+
 eapply rule_seq.
 eapply rule_qframe with (F2:=QExp_s 0 1 ∣+⟩);
-simpl;  try apply Qsys_inter_empty'; try lia.
- split. 
+simpl;  try apply Qsys_inter_empty'; try lia;
+split; [| split; try lia; apply inter_empty; now left].
 eapply rule_conseq_l'. 
 eapply rule_QUnit_One; auto_wf; lia. 
-unfold U_v. simpl.  rewrite kron_1_l; auto_wf.
-rewrite kron_1_r; auto_wf. Msimpl.  apply implies_refl. simpl.
-split. apply inter_empty. left.
-reflexivity. try  lia.  
+unfold U_v; simpl. repeat Msimpl.  apply implies_refl. 
+
 
 eapply rule_seq.
 eapply rule_qframe' with (F2:=QExp_s 1 2 ∣+⟩);
-simpl; try apply Qsys_inter_empty'; try lia. 
-split.
+simpl;  try apply Qsys_inter_empty'; try lia;
+split; [| split; try lia; apply inter_empty; now left].
 eapply rule_conseq_l'. 
 eapply rule_QUnit_One; auto_wf; lia. 
-unfold U_v. simpl.  rewrite kron_1_l; auto_wf.
-rewrite kron_1_r; auto_wf. Msimpl.  apply implies_refl.
-split.  apply inter_empty. left.
-reflexivity. lia.  
+unfold U_v; simpl. repeat Msimpl.  apply implies_refl.  
 
 eapply rule_conseq_l. eapply rule_odotT.
 eapply rule_conseq_l. eapply rule_Separ.
@@ -332,7 +340,7 @@ assert (forall i:nat,(((@Mmult 4 4 1  (@kron 2 2 2 2 (I 1 ⊗ (∣ i ⟩_ (2) ×
 reflexivity. 
  
 eapply rule_seq. 
-eapply rule_conseq_l with ( | ∣+⟩ ⊗ ∣+⟩ >[ 0, 2] /\s big_Sand (fun i : nat => PAssn v1 i (P1 i)) 2).
+eapply rule_conseq_l with ( | ∣+⟩ ⊗ ∣+⟩ >[ 0, 2] /\s big_Sand (fun i : nat => PAssn v_0 i (P1 i)) 2).
 unfold P1.
 simpl. apply rule_ConjE. split. apply rule_PT.
 apply rule_Conj_two.  apply Assn_true_P. simpl. unfold not. apply In_empty.
@@ -375,7 +383,7 @@ econstructor;[ | econstructor ;[ |econstructor] ]; simpl;
 split; auto; split; auto_wf; lia.   
 lra.
 eapply rule_conseq_l with 
-( | ∣0⟩ ⊗ ∣+⟩ >[ 0, 2] /\s big_Sand (fun i : nat => PAssn v2 i (P2_0 i)) 2).
+( | ∣0⟩ ⊗ ∣+⟩ >[ 0, 2] /\s big_Sand (fun i : nat => PAssn v_1 i (P2_0 i)) 2).
 unfold P2_0. unfold P1. simpl.
 
 implies_trans_solve 0 (rule_ConjC);
@@ -433,7 +441,7 @@ apply sqrt_neq_0_compat. apply Rinv_0_lt_compat. lra.
 rewrite <-sqrt_inv. assert((0<=√ (/ 2))%R). apply sqrt_pos. lra.
 
 eapply rule_conseq_l with 
-( | ∣1⟩ ⊗ ∣+⟩ >[ 0, 2] /\s big_Sand (fun i : nat => PAssn v2 (ANum i) (P2_1 i)) 2).
+( | ∣1⟩ ⊗ ∣+⟩ >[ 0, 2] /\s big_Sand (fun i : nat => PAssn v_1 (ANum i) (P2_1 i)) 2).
 simpl.
 
 implies_trans_solve 0 (rule_ConjC);

@@ -16,9 +16,11 @@ After that, run `make` on the command line. If no errors occur, the installation
 
 # Structure
 
+The diagram shows the main dependencies between source files and libraries. An arrow from A to B means that A depends on B.
+
 ![The relationship between different files](./Figures/Relationship.svg)
 
-* **QuantumLib**: A Coq library for reasoning about quantum programs, provided by [QuantumLib](https://github.com/inQWIRE/QuantumLib.git). We primarily use three key folders from it:
+* **QuantumLib** contains files from [QuantumLib](https://github.com/inQWIRE/QuantumLib.git), a Coq library for reasoning about quantum programs. We primarily use the following three files.
   + **Summation**: summation operations.
   + **Matrix**: matrix computations.
   + **Quantum**: quantum computing.
@@ -33,20 +35,30 @@ After that, run `make` on the command line. If no errors occur, the installation
 
   + **Reduced**: Definitions and lemmas for state restriction.
 
-* **QIMP**: Classical-quantum languages.
+* **QIMP** formalizes the classical–quantum programming language.
 
-    + **QIMP_L**: Syntax and semantics of classical-quantum languages.
+  + **QIMP_L** defines the syntax and semantics of programs.
 
-    + **Ceval_Prop**: Lemmas about language semantics.
+  + **Ceval_Prop** establishes properties of program semantics, including linearity and commutation with the restriction of distributions.
 
-* **QAssert**: Assertions.
+* **QAssert** formalizes the assertion language.
 
-    + **QAssert_L**: Syntax and semantics of assertion languages, along with associated lemmas.
+  + **QAssert_L** defines the syntax and semantics of assertions and proves basic properties of the satisfaction relation.
 
-    + **QSepar**: Additional lemmas for assertions.
+  + **QSepar** proves properties of the satisfaction relation concerning state restriction and the product structure of quantum states.
 
-* **QRule**: Reasoning rules and their soundness proofs.
+* **QRule** formalizes the inference rules and proves their soundness.
 
-* **Examples**: A folder containing various examples, including addM, HHL, OF, Shor, and Bell-pair purification. In particular, `Purify.v` formalizes correctness for both a single purification block and its extension to multiple purification blocks.
+  + **QRule_I_L** defines the validity of Hoare triples (`hoare_triple`) and proves the general inference rules and the rules for classical commands.
 
-* **ContFrac**: A file about the continued fraction algorithm, based on [SQIR](https://github.com/inQWIRE/SQIR.git).
+  + **QRule_Q_L** proves the rules for quantum initialization, unitary operations, and measurement.
+
+  + **QRule_E_L** defines entailment between assertions and proves the entailment rules.
+
+  + **QFrame** establishes when program execution preserves an assertion and uses this result to prove the quantum frame rule and its variants.
+
+* **Examples** contains correctness proofs for the `addM` program, Bell-pair purification, the HHL algorithm, the order-finding algorithm (`OF`), and Shor's algorithm.
+
+  + **Purify** verifies a single purification block and extends the proof to multiple independent blocks.
+
+  + **ContFrac** provides the continued fraction algorithm used by `OF.v`. Its formalization is adapted from [SQIR](https://github.com/inQWIRE/SQIR.git).

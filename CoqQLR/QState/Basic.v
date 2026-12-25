@@ -14,6 +14,7 @@ From Quan Require Export VecSet.
 From Quan Require Export Matrix.
 From Quan Require Export Quantum.
 From Quan Require Export Complex.
+From Quan Require VectorStates.
 
 
 (*In this file, we define the notion of the basis vector and provide some useful lemmas.*)
@@ -88,6 +89,14 @@ Proof. intros. prep_matrix_equality.
        simpl. reflexivity.      
 Qed.
 
+
+Lemma base_basis_vector : forall n i,
+  Base_vec n i = VectorStates.basis_vector n i.
+Proof.
+  intros n i. prep_matrix_equality.
+  unfold Base_vec, VectorStates.basis_vector.
+  destruct y; destruct (x =? i); reflexivity.
+Qed.
 
 (** Some properties of basis vectors. **)
 
